@@ -1,0 +1,3 @@
+import React from 'react';
+import CrudPage from '../../components/Common/CrudPage.jsx';
+export default function Services(){return <CrudPage module="services" title="Services" description="Manage the services and pricing offered by your company." fields={[{"name": "name", "label": "Service Name", "type": "text"}, {"name": "price", "label": "Price", "type": "number"}, {"name": "duration", "label": "Duration (minutes)", "type": "number"}, {"name": "description", "label": "Description", "type": "textarea"}]} columns={[{"key": "name", "label": "Name"}, {"key": "price", "label": "Price"}, {"key": "duration", "label": "Duration"}, {"key": "description", "label": "Description"}]}/>;}

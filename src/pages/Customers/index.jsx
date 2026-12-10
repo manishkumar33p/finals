@@ -1,0 +1,3 @@
+import React from 'react';
+import CrudPage from '../../components/Common/CrudPage.jsx';
+export default function Customers(){return <CrudPage module="customers" title="Customers" description="Customer profiles and contact history." fields={[{"name": "name", "label": "Customer Name", "type": "text"}, {"name": "phone", "label": "Phone", "type": "text"}, {"name": "email", "label": "Email", "type": "email"}, {"name": "address", "label": "Address", "type": "textarea"}, {"name": "notes", "label": "Customer Notes", "type": "textarea"}]} columns={[{"key": "name", "label": "Name"}, {"key": "phone", "label": "Phone"}, {"key": "email", "label": "Email"}, {"key": "address", "label": "Address"}]}/>;}

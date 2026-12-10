@@ -1,0 +1,13 @@
+rules_version = '2';
+service firebase.storage {
+ match /b/{bucket}/o {
+  function signedIn(){return request.auth != null;}
+  function user(){return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;}
+  function companyUser(cid){return signedIn() && user().status == 'active' && (user().role == 'super_admin' || user().companyId == cid);}
+  match /companies/{cid}/{allPaths=**}{
+   allow read: if companyUser(cid);
+   allow write: if companyUser(cid) && user().role in ['owner','admin'] && request.resource.size < 10*1024*1024 && request.resource.contentType.matches('image/.*|application/pdf');
+  }
+  match /{allPaths=**}{allow read,write:if false;}
+ }
+}

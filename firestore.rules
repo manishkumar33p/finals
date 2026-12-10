@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signedIn(){return request.auth != null;}
+  function userPath(){return /databases/$(database)/documents/users/$(request.auth.uid);}
+  function hasProfile(){return signedIn() && exists(userPath()) && get(userPath()).data.status == 'active';}
+  function profile(){return get(userPath()).data;}
+  function superAdmin(){return hasProfile() && profile().role == 'super_admin';}
+  function sameCompany(cid){return superAdmin() || (hasProfile() && profile().companyId == cid);}
+  function owner(cid){return superAdmin() || (hasProfile() && profile().companyId == cid && profile().role in ['owner','admin']);}
+  match /users/{uid}{
+   allow read: if signedIn() && (request.auth.uid == uid || superAdmin() || (hasProfile() && resource.data.companyId == profile().companyId));
+   allow create,update,delete: if false;
+  }
+  match /companies/{cid}{
+   allow read: if sameCompany(cid);
+   allow write: if false;
+   match /leads/{id}{
+    allow read: if sameCompany(cid);
+    allow create: if sameCompany(cid) && request.resource.data.companyId == cid && request.resource.data.createdBy == request.auth.uid;
+    allow update: if sameCompany(cid) && resource.data.companyId == cid && request.resource.data.companyId == cid;
+    allow delete: if owner(cid);
+   }
+   match /integrations/{id}{allow read: if sameCompany(cid);allow write: if owner(cid);}
+   match /private/{doc=**}{allow read,write:if false;}
+   match /{module}/{id}{
+    allow read: if sameCompany(cid);
+    allow create: if sameCompany(cid) && request.resource.data.companyId == cid && request.resource.data.createdBy == request.auth.uid;
+    allow update: if sameCompany(cid) && resource.data.companyId == cid && request.resource.data.companyId == cid;
+    allow delete: if owner(cid);
+   }
+   match /{document=**}{allow read,write:if false;}
+  }
+  match /webhookMappings/{id}{allow read,write:if false;}
+  match /{document=**}{allow read,write:if false;}
+ }
+}
